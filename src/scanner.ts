@@ -3,8 +3,8 @@
 // Rules (see plan):
 //  - literal, case-sensitive match; if the marker starts with a word character it must not be
 //    preceded by a letter, digit or underscore ("MYTODO:" does not match "TODO:")
-//  - YAML frontmatter, fenced code blocks and inline code are skipped
-//  - HTML comments and %% comments %% ARE scanned
+//  - YAML frontmatter, fenced code blocks, inline code, HTML comments (<!-- -->) and
+//    Obsidian comments (%% %%) are skipped; comments may span several lines
 //  - only the first marker on a line is captured; the item is the rest of that line
 
 export interface ScanTag {
@@ -36,12 +36,57 @@ function isWordChar(ch: string): boolean {
   return /[A-Za-z0-9_]/.test(ch);
 }
 
-/** Replace inline code spans (including their backticks) with spaces, keeping columns. */
-export function maskInlineCode(line: string): string {
-  if (!line.includes("`")) return line;
+/** Comment state carried from one line to the next. */
+export interface CommentState {
+  html: boolean;
+  percent: boolean;
+}
+
+export function inComment(state: CommentState): boolean {
+  return state.html || state.percent;
+}
+
+/**
+ * Replace inline code spans and comment text with spaces, keeping columns, and update `state`
+ * for comments that continue onto the next line. Code spans win over comment openers
+ * (`<!--` inside backticks is just text), and comment text wins over backticks.
+ */
+export function maskLine(line: string, state: CommentState): string {
+  if (!inComment(state) && !/[`]|<!--|%%/.test(line)) return line;
   const chars = line.split("");
+  const blank = (from: number, to: number) => {
+    for (let k = from; k < to; k++) chars[k] = " ";
+  };
   let i = 0;
   while (i < line.length) {
+    if (state.html) {
+      const end = line.indexOf("-->", i);
+      const stop = end === -1 ? line.length : end + 3;
+      blank(i, stop);
+      i = stop;
+      if (end !== -1) state.html = false;
+      continue;
+    }
+    if (state.percent) {
+      const end = line.indexOf("%%", i);
+      const stop = end === -1 ? line.length : end + 2;
+      blank(i, stop);
+      i = stop;
+      if (end !== -1) state.percent = false;
+      continue;
+    }
+    if (line.startsWith("<!--", i)) {
+      state.html = true;
+      blank(i, i + 4);
+      i += 4;
+      continue;
+    }
+    if (line.startsWith("%%", i)) {
+      state.percent = true;
+      blank(i, i + 2);
+      i += 2;
+      continue;
+    }
     if (line[i] !== "`") {
       i++;
       continue;
@@ -67,7 +112,7 @@ export function maskInlineCode(line: string): string {
     if (close === -1) {
       i += n; // unmatched backticks are literal
     } else {
-      for (let k = i; k < close + n; k++) chars[k] = " ";
+      blank(i, close + n);
       i = close + n;
     }
   }
@@ -87,11 +132,7 @@ function findMarker(masked: string, marker: string): number {
 }
 
 function cleanText(line: string, afterIdx: number): string {
-  let text = line.slice(afterIdx);
-  const before = line.slice(0, afterIdx);
-  if (before.includes("<!--")) text = text.replace(/\s*-->\s*$/, "");
-  if (before.includes("%%")) text = text.replace(/\s*%%\s*$/, "");
-  text = text.trim();
+  let text = line.slice(afterIdx).trim();
   if (text.length > MAX_TEXT_LENGTH) text = text.slice(0, MAX_TEXT_LENGTH) + "…";
   return text;
 }
@@ -124,6 +165,7 @@ export function scanText(input: string, tags: ScanTag[]): Marker[] {
 
   let fenceChar = "";
   let fenceLen = 0;
+  const comments: CommentState = { html: false, percent: false };
 
   for (; i < lines.length; i++) {
     const line = lines[i];
@@ -136,7 +178,8 @@ export function scanText(input: string, tags: ScanTag[]): Marker[] {
       }
       continue;
     }
-    const open = FENCE_OPEN.exec(line);
+    // A fence-looking line inside a multi-line comment is just comment text.
+    const open = inComment(comments) ? null : FENCE_OPEN.exec(line);
     if (open) {
       const run = open[1];
       // Backtick fences cannot have backticks in the info string (that would be inline code).
@@ -147,10 +190,10 @@ export function scanText(input: string, tags: ScanTag[]): Marker[] {
       }
     }
 
-    // Cheap reject before masking.
-    if (!active.some((t) => line.includes(t.marker))) continue;
+    // Always masked, so comment state stays in step; clean lines return immediately.
+    const masked = maskLine(line, comments);
+    if (!active.some((t) => masked.includes(t.marker))) continue;
 
-    const masked = maskInlineCode(line);
     let best: { idx: number; tag: ScanTag } | null = null;
     for (const tag of active) {
       const idx = findMarker(masked, tag.marker);

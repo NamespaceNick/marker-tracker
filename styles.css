@@ -230,6 +230,19 @@
 .mt-setting-row .setting-item-control select {
   width: 7em;
 }
+/* Color dropdown: tinted with the color it will use (--mt-c comes from the .mt-color-* class). */
+.mt-setting-row .setting-item-control select.mt-tinted {
+  color: var(--mt-c);
+  font-weight: var(--font-semibold);
+  background-color: color-mix(in srgb, var(--mt-c) 20%, var(--interactive-normal));
+}
+.mt-setting-row .setting-item-control select.mt-tinted:hover {
+  background-color: color-mix(in srgb, var(--mt-c) 30%, var(--interactive-hover));
+}
+.mt-setting-row .setting-item-control select.mt-tinted option {
+  color: var(--mt-c);
+  background-color: color-mix(in srgb, var(--mt-c) 20%, var(--background-primary));
+}
 /* The name/description block is only used for validation messages, so hide it while empty. */
 .mt-setting-row .setting-item-info:not(:has(.setting-item-description:not(:empty))) {
   display: none;

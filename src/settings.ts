@@ -91,8 +91,17 @@ export class MarkerTrackerSettingTab extends PluginSettingTab {
       });
       row.addDropdown((d) => {
         for (const c of TAG_COLORS) d.addOption(c, c.charAt(0).toUpperCase() + c.slice(1));
+        // Tint each option, and the closed dropdown, with the color it stands for.
+        for (const o of Array.from(d.selectEl.options)) o.addClass(`mt-color-${o.value}`);
+        d.selectEl.addClass("mt-tinted");
+        const tint = (c: string) => {
+          d.selectEl.removeClasses(TAG_COLORS.map((x) => `mt-color-${x}`));
+          d.selectEl.addClass(`mt-color-${c}`);
+        };
+        tint(tag.color);
         d.setValue(tag.color).onChange((v) => {
           tag.color = v as TagColor;
+          tint(v);
           this.save();
         });
         d.selectEl.setAttr("aria-label", "Color");

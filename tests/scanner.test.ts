@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scanText, maskInlineCode, MAX_MARKERS_PER_FILE } from "../src/scanner";
+import { scanText, maskLine, MAX_MARKERS_PER_FILE } from "../src/scanner";
 
 const TODO = [{ id: "todo", marker: "TODO:" }];
 const BOTH = [
@@ -122,17 +122,48 @@ describe("scanText: skipped regions", () => {
   });
 });
 
-describe("scanText: comments and display text", () => {
-  it("scans HTML comments and strips the closing -->", () => {
-    const r = scanText("<!-- TODO: hidden -->", TODO);
-    expect(r[0].text).toBe("hidden");
+describe("scanText: comments", () => {
+  it("skips single-line HTML comments", () => {
+    expect(scanText("<!-- TODO: hidden -->", TODO)).toHaveLength(0);
   });
 
-  it("scans %% comments %% and strips the closing %%", () => {
-    const r = scanText("%% TODO: obsidian comment %%", TODO);
-    expect(r[0].text).toBe("obsidian comment");
+  it("skips single-line %% comments %%", () => {
+    expect(scanText("%% TODO: obsidian comment %%", TODO)).toHaveLength(0);
   });
 
+  it("skips markers inside multi-line comments but not after they close", () => {
+    const html = "a\n<!--\nTODO: inside\nstill inside\n-->\nTODO: after";
+    expect(scanText(html, TODO).map((m) => m.text)).toEqual(["after"]);
+    const pct = "%%\nTODO: inside\n%%\nTODO: after";
+    expect(scanText(pct, TODO).map((m) => m.text)).toEqual(["after"]);
+  });
+
+  it("finds a marker before a comment or after one on the same line", () => {
+    expect(scanText("TODO: real <!-- note -->", TODO)).toHaveLength(1);
+    expect(scanText("<!-- note --> TODO: real", TODO)[0].text).toBe("real");
+    expect(scanText("%% a %% TODO: real", TODO)[0].text).toBe("real");
+  });
+
+  it("a comment opener inside inline code is just text", () => {
+    expect(scanText("`<!--` TODO: real", TODO)).toHaveLength(1);
+    expect(scanText("`%%` TODO: real", TODO)).toHaveLength(1);
+  });
+
+  it("an unclosed comment hides the rest of the note, as it does when rendered", () => {
+    expect(scanText("TODO: before\n<!-- never closed\nTODO: hidden", TODO).map((m) => m.text)).toEqual(["before"]);
+  });
+
+  it("does not start a fence from a fence-like line inside a comment", () => {
+    const text = "<!--\n```\n-->\nTODO: real";
+    expect(scanText(text, TODO)).toHaveLength(1);
+  });
+
+  it("keeps a TODO in the displayed line numbering after comments", () => {
+    expect(scanText("<!--\nx\n-->\nTODO: y", TODO)[0].line).toBe(3);
+  });
+});
+
+describe("scanText: display text", () => {
   it("keeps inline code in the displayed text", () => {
     expect(scanText("TODO: fix `foo()`", TODO)[0].text).toBe("fix `foo()`");
   });
@@ -163,11 +194,21 @@ describe("scanText: context and limits", () => {
   });
 });
 
-describe("maskInlineCode", () => {
-  it("keeps string length and blanks the span", () => {
+describe("maskLine", () => {
+  const fresh = () => ({ html: false, percent: false });
+
+  it("keeps string length and blanks inline code", () => {
     const s = "a `b` c";
-    const m = maskInlineCode(s);
+    const m = maskLine(s, fresh());
     expect(m).toHaveLength(s.length);
     expect(m).toBe("a     c");
+  });
+
+  it("blanks comments and carries state to the next line", () => {
+    const st = fresh();
+    expect(maskLine("x <!-- y", st)).toBe("x       ");
+    expect(st.html).toBe(true);
+    expect(maskLine("z --> w", st)).toBe("      w");
+    expect(st.html).toBe(false);
   });
 });
