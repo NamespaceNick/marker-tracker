@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { isExcluded } from "../src/exclusions";
 
 describe("isExcluded", () => {
-  it("excludes files inside the folder at any depth", () => {
+  it("excludes files inside the root folder at any depth below it", () => {
     expect(isExcluded("CLI/a.md", ["CLI"])).toBe(true);
     expect(isExcluded("CLI/deep/er/a.md", ["CLI"])).toBe(true);
-    expect(isExcluded("notes/CLI/a.md", ["CLI"])).toBe(true);
+    expect(isExcluded("notes/CLI/a.md", ["CLI"])).toBe(false);
+    expect(isExcluded("a/b/CLI/c.md", ["CLI"])).toBe(false);
   });
 
   it("matches whole path segments only", () => {
@@ -20,7 +21,9 @@ describe("isExcluded", () => {
 
   it("supports multi-segment folder entries", () => {
     expect(isExcluded("Imports/CLI/a.md", ["Imports/CLI"])).toBe(true);
-    expect(isExcluded("x/Imports/CLI/a.md", ["Imports/CLI"])).toBe(true);
+    expect(isExcluded("x/Imports/CLI/a.md", ["Imports/CLI"])).toBe(false);
+    expect(isExcluded("Imports/CLI/deep/a.md", ["Imports/CLI"])).toBe(true);
+    expect(isExcluded("Imports/a.md", ["Imports/CLI"])).toBe(false);
     expect(isExcluded("Imports/Other/a.md", ["Imports/CLI"])).toBe(false);
     expect(isExcluded("CLI/Imports/a.md", ["Imports/CLI"])).toBe(false);
   });

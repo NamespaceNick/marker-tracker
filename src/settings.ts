@@ -135,7 +135,7 @@ export class MarkerTrackerSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("Excluded folders").setHeading();
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: "Notes in these folders (and their subfolders, at any depth) are never scanned. Use this for imported data or generated files.",
+      text: "Notes in these folders (and all their subfolders) are never scanned. Paths start at the vault root, so \"CLI\" excludes only the top-level CLI folder. Use this for imported data or generated files.",
     });
 
     for (const folder of s.excludedFolders) {

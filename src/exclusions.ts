@@ -1,6 +1,6 @@
-// Folder exclusion matching, segment-aware: "CLI" excludes "CLI/a.md" and "x/CLI/a.md"
-// but not "CLIENTS/a.md". A folder entry containing a slash (e.g. "Imports/CLI") matches
-// that path sequence at any depth too. No obsidian import.
+// Folder exclusion matching, anchored at the vault root and segment-aware: "CLI" excludes
+// "CLI/a.md" and "CLI/deep/a.md" but not "notes/CLI/a.md" or "CLIENTS/a.md". A multi-segment
+// entry ("Imports/CLI") must also match from the root. No obsidian import.
 
 import { normalizeFolder } from "./settings-model";
 
@@ -14,16 +14,8 @@ export function isExcluded(path: string, folders: string[], caseInsensitive = tr
     const f = normalizeFolder(folder);
     if (!f) continue;
     const fs = f.split("/").map(norm);
-    for (let i = 0; i + fs.length <= dirs.length; i++) {
-      let ok = true;
-      for (let j = 0; j < fs.length; j++) {
-        if (dirs[i + j] !== fs[j]) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) return true;
-    }
+    if (fs.length > dirs.length) continue;
+    if (fs.every((seg, j) => dirs[j] === seg)) return true;
   }
   return false;
 }

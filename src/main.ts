@@ -28,6 +28,7 @@ export default class MarkerTrackerPlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.trackActiveFile(this.app.workspace.getActiveFile());
       void this.index.rebuild();
+      void this.reviveOrphanedLeaves();
 
       // Registered after layout is ready so the startup flood of "create" events is ignored.
       this.registerEvent(this.app.vault.on("modify", (f) => isMarkdown(f) && this.index.scheduleUpdate(f)));
@@ -50,6 +51,21 @@ export default class MarkerTrackerPlugin extends Plugin {
 
   onunload(): void {
     this.index.dispose();
+  }
+
+  /**
+   * After the plugin is reloaded in a running Obsidian (Hot Reload, or toggling it off and on),
+   * a sidebar leaf that was open keeps our view type but holds a blank stand-in view. Re-create it.
+   */
+  private async reviveOrphanedLeaves(): Promise<void> {
+    const orphans: WorkspaceLeaf[] = [];
+    this.app.workspace.iterateAllLeaves((leaf) => {
+      if (leaf.getViewState().type === VIEW_TYPE && !(leaf.view instanceof MarkerView)) orphans.push(leaf);
+    });
+    for (const leaf of orphans) {
+      await leaf.setViewState({ type: "empty" });
+      await leaf.setViewState({ type: VIEW_TYPE, active: false });
+    }
   }
 
   private trackActiveFile(file: TFile | null): void {
