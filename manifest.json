@@ -1,0 +1,10 @@
+{
+  "id": "marker-tracker",
+  "name": "Marker Tracker",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.7",
+  "description": "Collect TODO: and your own custom markers from across your vault into one sidebar.",
+  "author": "NamespaceNick",
+  "authorUrl": "https://github.com/NamespaceNick",
+  "isDesktopOnly": false
+}

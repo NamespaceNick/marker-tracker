@@ -1,0 +1,215 @@
+/* Marker Tracker. Obsidian CSS variables only, so any theme works. */
+
+.mt-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.6em;
+}
+
+.mt-color-red { --mt-c: var(--color-red); }
+.mt-color-orange { --mt-c: var(--color-orange); }
+.mt-color-yellow { --mt-c: var(--color-yellow); }
+.mt-color-green { --mt-c: var(--color-green); }
+.mt-color-cyan { --mt-c: var(--color-cyan); }
+.mt-color-blue { --mt-c: var(--color-blue); }
+.mt-color-purple { --mt-c: var(--color-purple); }
+.mt-color-pink { --mt-c: var(--color-pink); }
+.mt-color-gray { --mt-c: var(--text-muted); }
+
+/* Scope toggle */
+.mt-scope {
+  display: flex;
+  gap: 0.25em;
+}
+.mt-scope-btn {
+  flex: 1;
+}
+.mt-scope-btn.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.mt-controls {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.mt-search {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tag chips */
+.mt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.mt-chips:empty {
+  display: none;
+}
+.mt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.1em 0.7em;
+  height: auto;
+  border-radius: 1em;
+  font-size: var(--font-ui-smaller);
+  color: var(--mt-c);
+  background: color-mix(in srgb, var(--mt-c) 12%, transparent);
+  box-shadow: none;
+}
+.mt-chip.is-active {
+  background: color-mix(in srgb, var(--mt-c) 35%, transparent);
+  font-weight: var(--font-semibold);
+}
+.mt-chip-count {
+  color: var(--text-muted);
+}
+
+.mt-summary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.mt-summary:empty {
+  display: none;
+}
+
+.mt-empty,
+.mt-more {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  padding: 1em 0.3em;
+  text-align: center;
+}
+
+/* Groups */
+.mt-group-block {
+  margin-bottom: 0.4em;
+}
+.mt-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  height: auto;
+  padding: 0.25em 0.3em;
+  text-align: left;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+.mt-group-head:hover {
+  background: var(--background-modifier-hover);
+}
+.mt-chevron {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+.mt-chevron .svg-icon {
+  width: 1em;
+  height: 1em;
+}
+.mt-group-title {
+  font-weight: var(--font-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-group-dir {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-group-head .mt-badge + .mt-group-count,
+.mt-group-title + .mt-group-count {
+  margin-left: auto;
+}
+.mt-group-dir + .mt-group-count {
+  margin-left: 0;
+}
+.mt-group-count {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* Items: plain divs, so themes cannot add their own bullet markers */
+.mt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  padding: 0.3em 0.4em 0.3em 1.2em;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.mt-item:hover,
+.mt-item:focus-visible {
+  background: var(--background-modifier-hover);
+}
+.mt-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.mt-item-text {
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+.mt-item-meta {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.mt-badge {
+  flex: none;
+  padding: 0 0.5em;
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  color: var(--mt-c);
+  background: color-mix(in srgb, var(--mt-c) 18%, transparent);
+}
+
+/* Hover preview */
+.mt-popover {
+  position: fixed;
+  z-index: var(--layer-popover);
+  max-width: 28em;
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  pointer-events: none;
+}
+.mt-popover-title {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  margin-bottom: 0.3em;
+  overflow-wrap: anywhere;
+}
+.mt-ctx {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mt-ctx-hit {
+  color: var(--text-normal);
+  background: var(--text-highlight-bg);
+}
+
+/* Settings */
+.mt-setting-row .setting-item-control input[type="text"] {
+  width: 9em;
+}
+.mt-invalid {
+  border-color: var(--text-error);
+}
