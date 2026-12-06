@@ -9,6 +9,12 @@ describe("isExcluded", () => {
     expect(isExcluded("a/b/CLI/c.md", ["CLI"])).toBe(false);
   });
 
+  it("does not exclude a CLI folder nested inside another folder (fixture layout)", () => {
+    expect(isExcluded("Marker Tracker Tests/CLI/Imported Data.md", ["CLI"])).toBe(false);
+    expect(isExcluded("Marker Tracker Tests/CLI/Imported Data.md", ["Marker Tracker Tests/CLI"])).toBe(true);
+    expect(isExcluded("CLI/Imported Data.md", ["CLI"])).toBe(true);
+  });
+
   it("matches whole path segments only", () => {
     expect(isExcluded("CLIENTS/a.md", ["CLI"])).toBe(false);
     expect(isExcluded("MYCLI/a.md", ["CLI"])).toBe(false);

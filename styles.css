@@ -207,8 +207,32 @@
 }
 
 /* Settings */
+
+/* Section headings sit flush with the description text under them. */
+.mt-settings .setting-item.setting-item-heading {
+  padding-inline: 0 !important;
+}
+
+/* Marker rows: inputs start at the left; the toggle and trash button stay pinned right. */
+.mt-setting-row {
+  flex-wrap: wrap;
+}
+.mt-setting-row .setting-item-control {
+  flex: 1 1 100%;
+  justify-content: flex-start;
+}
+.mt-setting-row .setting-item-control .checkbox-container {
+  margin-left: auto;
+}
 .mt-setting-row .setting-item-control input[type="text"] {
   width: 9em;
+}
+.mt-setting-row .setting-item-control select {
+  width: 7em;
+}
+/* The name/description block is only used for validation messages, so hide it while empty. */
+.mt-setting-row .setting-item-info:not(:has(.setting-item-description:not(:empty))) {
+  display: none;
 }
 .mt-invalid {
   border-color: var(--text-error);

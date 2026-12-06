@@ -53,6 +53,7 @@ export class MarkerTrackerSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    containerEl.addClass("mt-settings");
     const s = this.plugin.settings;
 
     new Setting(containerEl).setName("Markers").setHeading();
