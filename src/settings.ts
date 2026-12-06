@@ -142,6 +142,16 @@ export class MarkerTrackerSettingTab extends PluginSettingTab {
           }),
       );
 
+    new Setting(containerEl)
+      .setName("Highlight markers in notes")
+      .setDesc("Tint each marker with its color inside your notes, in the editor and in Reading view.")
+      .addToggle((tg) =>
+        tg.setValue(s.highlightInNotes).onChange((v) => {
+          s.highlightInNotes = v;
+          void this.plugin.saveSettings();
+        }),
+      );
+
     new Setting(containerEl).setName("Excluded folders").setHeading();
     containerEl.createEl("p", {
       cls: "setting-item-description",

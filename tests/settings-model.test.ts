@@ -74,6 +74,12 @@ describe("sanitizeSettings", () => {
     expect(sanitizeSettings({ excludedFolders: many }).excludedFolders).toHaveLength(MAX_EXCLUDED_FOLDERS);
   });
 
+  it("highlightInNotes defaults on and only accepts booleans", () => {
+    expect(defaultSettings().highlightInNotes).toBe(true);
+    expect(sanitizeSettings({ highlightInNotes: false }).highlightInNotes).toBe(false);
+    expect(sanitizeSettings({ highlightInNotes: "no" }).highlightInNotes).toBe(true);
+  });
+
   it("validates enums for scope and grouping", () => {
     expect(sanitizeSettings({ scope: "page", grouping: "tag" })).toMatchObject({ scope: "page", grouping: "tag" });
     expect(sanitizeSettings({ scope: "evil", grouping: 3 })).toMatchObject({ scope: "project", grouping: "file" });

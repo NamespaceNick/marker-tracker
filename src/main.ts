@@ -1,6 +1,8 @@
 import { Keymap, MarkdownView, Notice, Plugin, TFile, UserEvent, WorkspaceLeaf } from "obsidian";
+import { markerHighlighter } from "./editor-highlight";
 import { MarkerIndex, isMarkdown } from "./index";
 import { locateLine } from "./locate";
+import { highlightMarkers } from "./reading-highlight";
 import { Marker } from "./scanner";
 import { MarkerTrackerSettingTab } from "./settings";
 import { Grouping, MarkerTrackerSettings, Scope, defaultSettings, sanitizeSettings } from "./settings-model";
@@ -15,6 +17,10 @@ export default class MarkerTrackerPlugin extends Plugin {
   async onload(): Promise<void> {
     this.settings = sanitizeSettings(await this.loadData());
     this.index = new MarkerIndex(this.app, () => this.settings);
+
+    // Tint markers inside the notes themselves: the editor (Live Preview + source) and Reading view.
+    this.registerEditorExtension(markerHighlighter(() => this.settings));
+    this.registerMarkdownPostProcessor((el, ctx) => highlightMarkers(el, ctx, this.settings));
 
     this.registerView(VIEW_TYPE, (leaf) => new MarkerView(leaf, this));
     this.addSettingTab(new MarkerTrackerSettingTab(this.app, this));
@@ -89,6 +95,15 @@ export default class MarkerTrackerPlugin extends Plugin {
     await this.saveData(this.settings);
     void this.index.rebuild();
     this.refreshViews();
+    this.refreshNoteHighlights();
+  }
+
+  /** Re-apply in-note tinting after a settings change: editors get new extensions, previews re-render. */
+  refreshNoteHighlights(): void {
+    this.app.workspace.updateOptions();
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);
+    }
   }
 
   async setScope(scope: Scope): Promise<void> {

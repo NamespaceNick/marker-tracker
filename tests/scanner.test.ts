@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scanText, maskLine, MAX_MARKERS_PER_FILE } from "../src/scanner";
+import { scanText, maskLine, findFirstMarker, MAX_MARKERS_PER_FILE } from "../src/scanner";
 
 const TODO = [{ id: "todo", marker: "TODO:" }];
 const BOTH = [
@@ -210,5 +210,28 @@ describe("maskLine", () => {
     expect(st.html).toBe(true);
     expect(maskLine("z --> w", st)).toBe("      w");
     expect(st.html).toBe(false);
+  });
+});
+
+describe("marker position and findFirstMarker", () => {
+  it("reports the column where the marker starts", () => {
+    const r = scanText("ab\n  - [ ] TODO: x", TODO);
+    expect(r[0].line).toBe(1);
+    expect(r[0].col).toBe(8);
+    expect("  - [ ] TODO: x".slice(r[0].col, r[0].col + 5)).toBe("TODO:");
+  });
+
+  it("column is correct when inline code or a comment precedes the marker", () => {
+    const line = "`a` <!-- c --> TODO: x";
+    const r = scanText(line, TODO);
+    expect(line.slice(r[0].col, r[0].col + 5)).toBe("TODO:");
+  });
+
+  it("findFirstMarker picks the earliest, then the longest, and honors word boundaries", () => {
+    const tags = [{ id: "a", marker: "TODO:" }, { id: "b", marker: "TODO: now" }, { id: "c", marker: "SECRET:" }];
+    expect(findFirstMarker("x SECRET: y TODO: z", tags)).toMatchObject({ idx: 2, tag: { id: "c" } });
+    expect(findFirstMarker("TODO: now go", tags)?.tag.id).toBe("b");
+    expect(findFirstMarker("MYTODO: x", tags)).toBeNull();
+    expect(findFirstMarker("nothing", tags)).toBeNull();
   });
 });

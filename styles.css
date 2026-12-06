@@ -176,6 +176,17 @@
   background: color-mix(in srgb, var(--mt-c) 18%, transparent);
 }
 
+/* Markers tinted inside the notes themselves (editor + Reading view) */
+.mt-inline {
+  padding: 0 0.25em;
+  border-radius: var(--radius-s);
+  font-weight: var(--font-semibold);
+  color: var(--mt-c);
+  background: color-mix(in srgb, var(--mt-c) 18%, transparent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Hover preview */
 .mt-popover {
   position: fixed;

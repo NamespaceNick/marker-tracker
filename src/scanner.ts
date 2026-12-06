@@ -16,6 +16,8 @@ export interface Marker {
   tagId: string;
   /** 0-based line number. */
   line: number;
+  /** 0-based column where the marker text starts on that line. */
+  col: number;
   /** Text after the marker, cleaned for display. */
   text: string;
   /** The whole original line (capped), used to re-find the line after edits. */
@@ -131,6 +133,23 @@ function findMarker(masked: string, marker: string): number {
   }
 }
 
+/**
+ * The earliest marker in a piece of text (longest wins a tie), or null. Shared by the scanner,
+ * the editor highlighter and the Reading view highlighter so they always agree.
+ */
+export function findFirstMarker(text: string, tags: ScanTag[]): { idx: number; tag: ScanTag } | null {
+  let best: { idx: number; tag: ScanTag } | null = null;
+  for (const tag of tags) {
+    if (tag.marker.length === 0) continue;
+    const idx = findMarker(text, tag.marker);
+    if (idx === -1) continue;
+    if (!best || idx < best.idx || (idx === best.idx && tag.marker.length > best.tag.marker.length)) {
+      best = { idx, tag };
+    }
+  }
+  return best;
+}
+
 function cleanText(line: string, afterIdx: number): string {
   let text = line.slice(afterIdx).trim();
   if (text.length > MAX_TEXT_LENGTH) text = text.slice(0, MAX_TEXT_LENGTH) + "…";
@@ -194,14 +213,7 @@ export function scanText(input: string, tags: ScanTag[]): Marker[] {
     const masked = maskLine(line, comments);
     if (!active.some((t) => masked.includes(t.marker))) continue;
 
-    let best: { idx: number; tag: ScanTag } | null = null;
-    for (const tag of active) {
-      const idx = findMarker(masked, tag.marker);
-      if (idx === -1) continue;
-      if (!best || idx < best.idx || (idx === best.idx && tag.marker.length > best.tag.marker.length)) {
-        best = { idx, tag };
-      }
-    }
+    const best = findFirstMarker(masked, active);
     if (!best) continue;
 
     const before: string[] = [];
@@ -212,6 +224,7 @@ export function scanText(input: string, tags: ScanTag[]): Marker[] {
     out.push({
       tagId: best.tag.id,
       line: i,
+      col: best.idx,
       text: cleanText(line, best.idx + best.tag.marker.length),
       lineText: cap(line, MAX_CONTEXT_LINE_LENGTH),
       before,

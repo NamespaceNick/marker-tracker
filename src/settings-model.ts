@@ -26,6 +26,8 @@ export interface MarkerTrackerSettings {
   excludedFolders: string[];
   scope: Scope;
   grouping: Grouping;
+  /** Tint markers inside the notes themselves (editor and Reading view). */
+  highlightInNotes: boolean;
 }
 
 export function defaultSettings(): MarkerTrackerSettings {
@@ -34,6 +36,7 @@ export function defaultSettings(): MarkerTrackerSettings {
     excludedFolders: [],
     scope: "project",
     grouping: "file",
+    highlightInNotes: true,
   };
 }
 
@@ -107,5 +110,6 @@ export function sanitizeSettings(raw: unknown): MarkerTrackerSettings {
     excludedFolders: sanitizeFolders(raw.excludedFolders),
     scope: raw.scope === "page" || raw.scope === "project" ? raw.scope : d.scope,
     grouping: raw.grouping === "file" || raw.grouping === "tag" ? raw.grouping : d.grouping,
+    highlightInNotes: typeof raw.highlightInNotes === "boolean" ? raw.highlightInNotes : d.highlightInNotes,
   };
 }
